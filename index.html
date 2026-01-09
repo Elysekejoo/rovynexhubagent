@@ -1,0 +1,2166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RovynexAgent</title>
+    <!-- Font Awesome for real icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .phone-simulator {
+            width: 390px;
+            height: 844px;
+            border: 12px solid #000;
+            border-radius: 40px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+            background: #fff;
+            position: relative;
+        }
+
+        .phone-simulator::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 30px;
+            background: #000;
+            border-radius: 0 0 20px 20px;
+            z-index: 10;
+        }
+
+        .status-bar {
+            background: #fff;
+            color: #000;
+            padding: 16px 24px 8px;
+            font-size: 15px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+            z-index: 5;
+        }
+
+        .time {
+            font-weight: 700;
+            margin-left: 4px;
+        }
+
+        .status-icons {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .status-icons span {
+            font-size: 14px;
+            margin-left: 4px;
+        }
+
+        /* Dynamic Header */
+        .app-header {
+            background: #fff;
+            padding: 12px 24px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 5;
+        }
+
+        .app-header-left {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            color: #007AFF;
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+        }
+
+        .app-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #000;
+        }
+
+        .app-header-right {
+            display: flex;
+            gap: 12px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 8px;
+            color: #000;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Screen Container */
+        .screen-container {
+            flex: 1;
+            overflow-y: auto;
+            height: calc(100% - 130px);
+        }
+
+        .screen {
+            display: none;
+            min-height: 100%;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            padding: 0 24px;
+        }
+
+        .login-title {
+            font-size: 28px;
+            font-weight: 800;
+            color: #000;
+            text-align: center;
+            margin: 40px 0 60px;
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+        }
+
+        .input-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #666;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 16px 0;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 16px;
+            font-family: inherit;
+            color: #000;
+            transition: border-color 0.2s;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-bottom-color: #007AFF;
+        }
+
+        .input-field::placeholder {
+            color: #999;
+        }
+
+        .divider {
+            height: 1px;
+            background: #e0e0e0;
+            margin: 32px 0;
+            width: 100%;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 12px;
+        }
+
+        .btn-primary {
+            background: #007AFF;
+            color: #fff;
+        }
+
+        .btn-primary:active {
+            background: #0056CC;
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #007AFF;
+            border: 1px solid #e0e0e0;
+        }
+
+        .btn-secondary:active {
+            background: rgba(0,122,255,0.1);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 24px 0 40px;
+            color: #666;
+            font-size: 12px;
+            letter-spacing: 0.3px;
+        }
+
+        .brand-text {
+            margin-bottom: 4px;
+        }
+
+        /* Dashboard Screen */
+        .dashboard-content {
+            padding: 20px 24px;
+        }
+
+        .header {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: #000;
+        }
+
+        .subheader {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 24px;
+        }
+
+        .device-card {
+            background: #f8f8f8;
+            border: 1px solid #e0e0e0;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .device-card:active {
+            background: #f0f0f0;
+        }
+
+        .device-info {
+            flex: 1;
+        }
+
+        .device-name {
+            font-weight: 600;
+            color: #000;
+            font-size: 17px;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .device-type {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .device-status {
+            font-weight: 600;
+            font-size: 13px;
+            color: #007AFF;
+            padding: 8px 12px;
+            background: #e3f2fd;
+            border-radius: 8px;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .device-status.off {
+            color: #666;
+            background: #f0f0f0;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #000;
+            margin-top: 24px;
+            margin-bottom: 16px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .grid-item {
+            background: #f8f8f8;
+            border: 1px solid #e0e0e0;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .grid-item:active {
+            background: #f0f0f0;
+        }
+
+        .grid-item-icon {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #007AFF;
+            height: 40px;
+            width: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+        }
+
+        .grid-item-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #000;
+        }
+
+        /* Device Detail Screen */
+        .device-detail-content {
+            padding: 20px 24px;
+            overflow-y: auto;
+            height: calc(100% - 60px);
+        }
+
+        .device-detail-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .device-detail-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            color: #007AFF;
+            height: 80px;
+            width: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f0f0f0;
+            border-radius: 20px;
+            margin: 0 auto 16px;
+        }
+
+        .device-detail-name {
+            font-size: 24px;
+            font-weight: 700;
+            color: #000;
+            margin-bottom: 4px;
+        }
+
+        .device-detail-type {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-badge.online {
+            background: #e7f5e9;
+            color: #2e7d32;
+        }
+
+        .control-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8f8f8;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+
+        .control-label {
+            font-size: 16px;
+            font-weight: 600;
+            color: #000;
+        }
+
+        .toggle-switch {
+            width: 50px;
+            height: 28px;
+            background: #ccc;
+            border-radius: 14px;
+            cursor: pointer;
+            position: relative;
+            transition: background 0.3s;
+            border: none;
+        }
+
+        .toggle-switch.on {
+            background: #34C759;
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: left 0.3s;
+        }
+
+        .toggle-switch.on::after {
+            left: 24px;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .slider-value {
+            font-weight: 600;
+            color: #007AFF;
+            font-size: 16px;
+        }
+
+        .slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #007AFF;
+            cursor: pointer;
+        }
+
+        .slider::-moz-range-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #007AFF;
+            cursor: pointer;
+            border: none;
+        }
+
+        .info-box {
+            background: #f8f8f8;
+            border: 1px solid #e0e0e0;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .info-row:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #666;
+        }
+
+        .info-value {
+            color: #000;
+            font-weight: 500;
+        }
+
+        /* Add Device Screen */
+        .alert {
+            background: #e7f5ff;
+            border: 1px solid #b3d7ff;
+            color: #0066cc;
+            padding: 14px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .qr-area {
+            width: 100%;
+            height: 200px;
+            background: #f8f8f8;
+            border: 2px dashed #ccc;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .qr-area:active {
+            background: #f0f0f0;
+            border-color: #007AFF;
+        }
+
+        .qr-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+            color: #007AFF;
+        }
+
+        /* Settings Screen */
+        .settings-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8f8f8;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .settings-item:active {
+            background: #f0f0f0;
+        }
+
+        .settings-item-label {
+            font-size: 15px;
+            font-weight: 500;
+            color: #000;
+        }
+
+        .settings-item-value {
+            font-size: 13px;
+            color: #666;
+        }
+
+        /* Rooms Screen */
+        .room-card {
+            background: #f8f8f8;
+            border: 1px solid #e0e0e0;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .room-card:active {
+            background: #f0f0f0;
+        }
+
+        .room-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .room-name {
+            font-size: 17px;
+            font-weight: 600;
+            color: #000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .room-device-count {
+            font-size: 13px;
+            color: #007AFF;
+            background: #e3f2fd;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        .room-devices {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .room-device-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: #fff;
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .room-device-icon {
+            width: 36px;
+            height: 36px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #007AFF;
+        }
+
+        .room-device-info {
+            flex: 1;
+        }
+
+        .room-device-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #000;
+        }
+
+        .room-device-status {
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(0,0,0,0.9);
+            color: #fff;
+            padding: 14px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.3s;
+            max-width: 320px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Enable scroll where needed */
+        .screen-container,
+        .device-detail-content,
+        .dashboard-content,
+        #screen-settings,
+        #screen-add-device,
+        #screen-register,
+        #screen-rooms,
+        #screen-room-detail,
+        #screen-automations,
+        #screen-analytics,
+        #screen-home-settings {
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Hide scrollbar but keep functionality */
+        .screen-container::-webkit-scrollbar,
+        .device-detail-content::-webkit-scrollbar,
+        .dashboard-content::-webkit-scrollbar {
+            width: 0;
+            background: transparent;
+        }
+
+        /* Room Detail Screen */
+        .room-detail-header {
+            padding: 24px;
+            text-align: center;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .room-detail-icon {
+            font-size: 48px;
+            color: #007AFF;
+            margin-bottom: 16px;
+        }
+
+        .room-detail-name {
+            font-size: 24px;
+            font-weight: 700;
+            color: #000;
+            margin-bottom: 8px;
+        }
+
+        .room-detail-info {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .room-devices-list {
+            padding: 20px 24px;
+        }
+
+        /* Automation Screen */
+        .automation-card {
+            background: #f8f8f8;
+            border: 1px solid #e0e0e0;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .automation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .automation-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .automation-time {
+            font-size: 13px;
+            color: #666;
+            background: #f0f0f0;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        .automation-devices {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        /* Add Room Screen */
+        .color-picker {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .color-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .color-option.selected {
+            border-color: #007AFF;
+        }
+
+        .icon-picker {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .icon-option {
+            width: 50px;
+            height: 50px;
+            background: #f8f8f8;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 20px;
+            color: #666;
+            border: 2px solid transparent;
+        }
+
+        .icon-option.selected {
+            border-color: #007AFF;
+            background: #e7f5ff;
+            color: #007AFF;
+        }
+    </style>
+</head>
+<body>
+
+<div class="phone-simulator">
+    <div class="status-bar">
+        <div class="time">9:41</div>
+        <div class="status-icons">
+            <span>📶</span>
+            <span>📡</span>
+            <span>🔋</span>
+        </div>
+    </div>
+
+    <!-- Dynamic Header -->
+    <div class="app-header" id="appHeader">
+        <div class="app-header-left">
+            <button class="back-btn" id="backBtn" style="display:none;" onclick="goBack()">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <div class="app-title" id="headerTitle">RovynexAgent</div>
+        </div>
+        <div class="app-header-right">
+            <button class="icon-btn" id="settingsBtn" onclick="goToScreen('settings')" style="display:none;">
+                <i class="fas fa-cog"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Screen Container -->
+    <div class="screen-container">
+        <!-- Login Screen -->
+        <div class="screen active" id="screen-login">
+            <div class="login-screen">
+                <div class="login-title">RovynexAgent</div>
+
+                <div class="input-group">
+                    <label class="input-label">Email</label>
+                    <input type="email" class="input-field" id="loginEmail" placeholder="user@example.com" value="user@example.com">
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Password</label>
+                    <input type="password" class="input-field" id="loginPassword" placeholder="••••••••" value="password123">
+                </div>
+
+                <div class="divider"></div>
+
+                <button class="btn btn-primary" onclick="goToScreen('dashboard')">Sign In</button>
+                <button class="btn btn-secondary" onclick="goToScreen('register')">Create Account</button>
+
+                <div class="footer">
+                    <div class="brand-text">Powered by Suprabase + Mattei</div>
+                    <div>RovyNexHub Dev(Elysekejoo)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Register Screen -->
+        <div class="screen" id="screen-register">
+            <div class="login-screen">
+                <div class="login-title" style="font-size: 24px; margin: 40px 0;">Create Account</div>
+
+                <div class="input-group">
+                    <label class="input-label">Full Name</label>
+                    <input type="text" class="input-field" placeholder="John Doe" value="Demo User">
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Email</label>
+                    <input type="email" class="input-field" placeholder="you@example.com" value="demo@rovynex.com">
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Password</label>
+                    <input type="password" class="input-field" placeholder="••••••••" value="password123">
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Confirm Password</label>
+                    <input type="password" class="input-field" placeholder="••••••••" value="password123">
+                </div>
+
+                <div class="divider"></div>
+
+                <button class="btn btn-primary" onclick="goToScreen('dashboard')">Create Account</button>
+
+                <div class="footer">
+                    <div class="brand-text">Powered by Suprabase + Mattei</div>
+                    <div>RovyNexHub Dev(Elysekejoo)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Screen -->
+        <div class="screen" id="screen-dashboard">
+            <div class="dashboard-content">
+                <div class="header">Home</div>
+                <div class="subheader">3 devices • All online</div>
+
+                <!-- Living Room Light -->
+                <div class="device-card" onclick="goToDeviceDetail(0)">
+                    <div class="device-info">
+                        <div class="device-name">
+                            <i class="fas fa-lightbulb"></i> Living Room Light
+                        </div>
+                        <div class="device-type">Smart Light • Matter</div>
+                    </div>
+                    <div class="device-status" id="device-0-status">ON</div>
+                </div>
+
+                <!-- Kitchen Outlet -->
+                <div class="device-card" onclick="goToDeviceDetail(1)">
+                    <div class="device-info">
+                        <div class="device-name">
+                            <i class="fas fa-plug"></i> Kitchen Outlet
+                        </div>
+                        <div class="device-type">Smart Outlet • ESP32</div>
+                    </div>
+                    <div class="device-status off" id="device-1-status">OFF</div>
+                </div>
+
+                <!-- Bedroom Dimmer -->
+                <div class="device-card" onclick="goToDeviceDetail(2)">
+                    <div class="device-info">
+                        <div class="device-name">
+                            <i class="fas fa-moon"></i> Bedroom Dimmer
+                        </div>
+                        <div class="device-type">Dimmable Light • Matter</div>
+                    </div>
+                    <div class="device-status" id="device-2-status">75%</div>
+                </div>
+
+                <div class="section-title">Quick Actions</div>
+                <div class="grid">
+                    <div class="grid-item" onclick="goToScreen('add-device')">
+                        <div class="grid-item-icon">
+                            <i class="fas fa-plus-circle"></i>
+                        </div>
+                        <div class="grid-item-label">Add Device</div>
+                    </div>
+                    <div class="grid-item" onclick="goToScreen('rooms')">
+                        <div class="grid-item-icon">
+                            <i class="fas fa-layer-group"></i>
+                        </div>
+                        <div class="grid-item-label">Rooms</div>
+                    </div>
+                    <div class="grid-item" onclick="goToScreen('automations')">
+                        <div class="grid-item-icon">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="grid-item-label">Automations</div>
+                    </div>
+                    <div class="grid-item" onclick="goToScreen('analytics')">
+                        <div class="grid-item-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="grid-item-label">Analytics</div>
+                    </div>
+                </div>
+
+                <div class="footer">
+                    <div class="brand-text">Powered by Suprabase + Mattei</div>
+                    <div>RovyNexHub Dev(Elysekejoo)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Device Detail Screen -->
+        <div class="screen" id="screen-device-detail">
+            <div class="device-detail-content">
+                <div class="device-detail-header">
+                    <div class="device-detail-icon" id="deviceIcon">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <div class="device-detail-name" id="deviceName">Living Room Light</div>
+                    <div class="device-detail-type" id="deviceType">Matter Smart Light</div>
+                    <div class="status-badge online">Online</div>
+                </div>
+
+                <div class="control-row" id="powerControl">
+                    <div class="control-label">Power</div>
+                    <button class="toggle-switch on" id="powerToggle" onclick="togglePower()"></button>
+                </div>
+
+                <div class="input-group" id="brightnessControl" style="display: none;">
+                    <div class="slider-label">
+                        <span>Brightness</span>
+                        <span class="slider-value" id="brightnessValue">80%</span>
+                    </div>
+                    <input type="range" min="0" max="100" value="80" class="slider" id="brightnessSlider"
+                        oninput="updateBrightness(this.value)">
+                </div>
+
+                <div class="section-title">Device Info</div>
+                <div class="info-box">
+                    <div class="info-row">
+                        <span class="info-label">Device ID:</span>
+                        <span class="info-value" id="deviceId">MTR-001</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">IP Address:</span>
+                        <span class="info-value" id="deviceIP">192.168.1.100</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Firmware:</span>
+                        <span class="info-value" id="deviceFirmware">v2.1.0</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Room:</span>
+                        <span class="info-value" id="deviceRoom">Living Room</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Signal Strength:</span>
+                        <span class="info-value" id="deviceSignal">Excellent</span>
+                    </div>
+                </div>
+
+                <button class="btn btn-danger" style="margin-top: 24px; background: #ff3b30; color: white;" onclick="removeDevice()">
+                    Remove Device
+                </button>
+
+                <div class="footer" style="margin-top: 30px;">
+                    <div class="brand-text">Powered by Suprabase + Mattei</div>
+                    <div>RovyNexHub Dev(Elysekejoo)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Device Screen -->
+        <div class="screen" id="screen-add-device">
+            <div class="dashboard-content">
+                <div class="header">Add Device</div>
+                <div class="subheader">Commission a new Matter device</div>
+
+                <div class="alert">
+                    <i class="fas fa-info-circle"></i> Enable BLE & Wi-Fi on your device first
+                </div>
+
+                <div class="section-title">Step 1: Scan QR Code</div>
+                <div class="qr-area" onclick="scanQR()">
+                    <div class="qr-icon">
+                        <i class="fas fa-qrcode"></i>
+                    </div>
+                    <div>Tap to scan QR code</div>
+                    <div style="font-size: 12px; margin-top: 8px; color: #666;">Or enter setup code manually</div>
+                </div>
+
+                <button class="btn btn-primary" onclick="scanQR()">
+                    <i class="fas fa-qrcode"></i> Scan QR Code
+                </button>
+
+                <div class="section-title">Step 2: Device Info</div>
+                <div class="input-group">
+                    <label class="input-label">Device Name</label>
+                    <input type="text" class="input-field" id="newDeviceName" placeholder="e.g., Hallway Light" value="New Smart Light">
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Room</label>
+                    <select class="input-field" style="border: 1px solid #e0e0e0; border-radius: 8px; padding: 16px;" id="newDeviceRoom">
+                        <option value="living-room" selected>Living Room</option>
+                        <option value="kitchen">Kitchen</option>
+                        <option value="bedroom">Bedroom</option>
+                        <option value="bathroom">Bathroom</option>
+                        <option value="office">Office</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-primary" onclick="commissionDevice()">
+                    <i class="fas fa-bolt"></i> Commission Device
+                </button>
+
+                <div class="footer" style="margin-top: 30px;">
+                    <div class="brand-text">Powered by Suprabase + Mattei</div>
+                    <div>RovyNexHub Dev(Elysekejoo)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rooms Screen -->
+        <div class="screen" id="screen-rooms">
+            <div class="dashboard-content">
+                <div class="header">Rooms</div>
+                <div class="subheader">Manage your home layout</div>
+
+                <div class="room-card" onclick="goToRoomDetail('living-room')">
+                    <div class="room-header">
+                        <div class="room-name">
+                            <i class="fas fa-couch"></i> Living Room
+                        </div>
+                        <div class="room-device-count">2 devices</div>
+                    </div>
+                    <div class="room-devices">
+                        <div class="room-device-item">
+                            <div class="room-device-icon">
+                                <i class="fas fa-lightbulb"></i>
+                            </div>
+                            <div class="room-device-info">
+                                <div class="room-device-name">Living Room Light</div>
+                                <div class="room-device-status">ON • 80%</div>
+                            </div>
+                        </div>
+                        <div class="room-device-item">
+                            <div class="room-device-icon">
+                                <i class="fas fa-plug"></i>
+                            </div>
+                            <div class="room-device-info">
+                                <div class="room-device-name">Smart Speaker</div>
+                                <div class="room-device-status">ON</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="room-card" onclick="goToRoomDetail('kitchen')">
+                    <div class="room-header">
+                        <div class="room-name">
+                            <i class="fas fa-utensils"></i> Kitchen
+                        </div>
+                        <div class="room-device-count">1 device</div>
+                    </div>
+                    <div class="room-devices">
+                        <div class="room-device-item">
+                            <div class="room-device-icon">
+                                <i class="fas fa-plug"></i>
+                            </div>
+                            <div class="room-device-info">
+                                <div class="room-device-name">Kitchen Outlet</div>
+                                <div class="room-device-status">OFF</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="room-card" onclick="goToRoomDetail('bedroom')">
+                    <div class="room-header">
+                        <div class="room-name">
+                            <i class="fas fa-bed"></i> Bedroom
+                        </div>
+                        <div class="room-device-count">1 device</div>
+                    </div>
+                    <div class="room-devices">
+                        <div class="room-device-item">
+                            <div class="room-device-icon">
+                                <i class="fas fa-moon"></i>
+                            </div>
+                            <div class="room-device-info">
+                                <div class="room-device-name">Bedroom Dimmer</div>
+                                <div class="room-device-status">ON • 75%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" style="margin-top: 20px;" onclick="goToScreen('add-room')">
+                    <i class="fas fa-plus-circle"></i> Add New Room
+                </button>
+
+                <div class="footer" style="margin-top: 30px;">
+                    <div class="brand-text">Powered by Suprabase + Mattei</div>
+                    <div>RovyNexHub Dev(Elysekejoo)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Room Detail Screen -->
+        <div class="screen" id="screen-room-detail">
+            <div class="room-detail-header">
+                <div class="room-detail-icon" id="roomDetailIcon">
+                    <i class="fas fa-couch"></i>
+                </div>
+                <div class="room-detail-name" id="roomDetailName">Living Room</div>
+                <div class="room-detail-info" id="roomDetailInfo">2 devices • 1 automation</div>
+            </div>
+
+            <div class="room-devices-list">
+                <div class="device-card" onclick="goToDeviceDetail(0)">
+                    <div class="device-info">
+                        <div class="device-name">
+                            <i class="fas fa-lightbulb"></i> Living Room Light
+                        </div>
+                        <div class="device-type">Smart Light • Matter</div>
+                    </div>
+                    <div class="device-status">ON</div>
+                </div>
+
+                <div class="device-card" onclick="goToDeviceDetail(3)">
+                    <div class="device-info">
+                        <div class="device-name">
+                            <i class="fas fa-music"></i> Smart Speaker
+                        </div>
+                        <div class="device-type">Speaker • Bluetooth</div>
+                    </div>
+                    <div class="device-status">ON</div>
+                </div>
+
+                <div class="section-title">Room Controls</div>
+                <div class="control-row">
+                    <div class="control-label">All Lights</div>
+                    <button class="toggle-switch on" onclick="toggleAllRoomLights(this)"></button>
+                </div>
+
+                <div class="control-row">
+                    <div class="control-label">All Outlets</div>
+                    <button class="toggle-switch on" onclick="toggleAllRoomOutlets(this)"></button>
+                </div>
+
+                <button class="btn btn-secondary" style="margin-top: 20px;" onclick="editRoom()">
+                    <i class="fas fa-edit"></i> Edit Room
+                </button>
+
+                <button class="btn btn-danger" style="margin-top: 10px; background: #ff3b30; color: white;" onclick="deleteRoom()">
+                    <i class="fas fa-trash"></i> Delete Room
+                </button>
+            </div>
+        </div>
+
+        <!-- Add Room Screen -->
+        <div class="screen" id="screen-add-room">
+            <div class="dashboard-content">
+                <div class="header">Add Room</div>
+                <div class="subheader">Create a new room in your home</div>
+
+                <div class="input-group">
+                    <label class="input-label">Room Name</label>
+                    <input type="text" class="input-field" id="roomName" placeholder="e.g., Living Room">
+                </div>
+
+                <div class="section-title">Room Icon</div>
+                <div class="icon-picker" id="iconPicker">
+                    <div class="icon-option" onclick="selectIcon(this, 'couch')">
+                        <i class="fas fa-couch"></i>
+                    </div>
+                    <div class="icon-option" onclick="selectIcon(this, 'utensils')">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <div class="icon-option" onclick="selectIcon(this, 'bed')">
+                        <i class="fas fa-bed"></i>
+                    </div>
+                    <div class="icon-option" onclick="selectIcon(this, 'bath')">
+                        <i class="fas fa-bath"></i>
+                    </div>
+                    <div class="icon-option" onclick="selectIcon(this, 'tv')">
+                        <i class="fas fa-tv"></i>
+                    </div>
+                    <div class="icon-option" onclick="selectIcon(this, 'desktop')">
+                        <i class="fas fa-desktop"></i>
+                    </div>
+                    <div class="icon-option" onclick="selectIcon(this, 'car')">
+                        <i class="fas fa-car"></i>
+                    </div>
+                    <div class="icon-option" onclick="selectIcon(this, 'tree')">
+                        <i class="fas fa-tree"></i>
+                    </div>
+                </div>
+
+                <div class="section-title">Room Color</div>
+                <div class="color-picker" id="colorPicker">
+                    <div class="color-option" style="background: #007AFF;" onclick="selectColor(this, '#007AFF')"></div>
+                    <div class="color-option" style="background: #34C759;" onclick="selectColor(this, '#34C759')"></div>
+                    <div class="color-option" style="background: #FF9500;" onclick="selectColor(this, '#FF9500')"></div>
+                    <div class="color-option" style="background: #FF2D55;" onclick="selectColor(this, '#FF2D55')"></div>
+                    <div class="color-option" style="background: #5856D6;" onclick="selectColor(this, '#5856D6')"></div>
+                </div>
+
+                <button class="btn btn-primary" onclick="createRoom()">
+                    <i class="fas fa-plus-circle"></i> Create Room
+                </button>
+
+                <div class="footer" style="margin-top: 30px;">
+                    <div class="brand-text">Powered by Suprabase + Mattei</div>
+                    <div>RovyNexHub Dev(Elysekejoo)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Automation Screen -->
+        <div class="screen" id="screen-automations">
+            <div class="dashboard-content">
+                <div class="header">Automations</div>
+                <div class="subheader">Smart routines for your home</div>
+
+                <div class="automation-card">
+                    <div class="automation-header">
+                        <div class="automation-name">
+                            <i class="fas fa-sun"></i> Morning Wake-up
+                        </div>
+                        <div class="automation-time">7:00 AM</div>
+                    </div>
+                    <div class="automation-devices">Turns on Bedroom lights, starts coffee maker</div>
+                    <button class="toggle-switch on" onclick="toggleAutomation(this)"></button>
+                </div>
+
+                <div class="automation-card">
+                    <div class="automation-header">
+                        <div class="automation-name">
+                            <i class="fas fa-moon"></i> Good Night
+                        </div>
+                        <div class="automation-time">10:30 PM</div>
+                    </div>
+                    <div class="automation-devices">Turns off all lights, locks doors, sets thermostat</div>
+                    <button class="toggle-switch on" onclick="toggleAutomation(this)"></button>
+                </div>
+
+                <div class="automation-card">
+                    <div class="automation-header">
+                        <div class="automation-name">
+                            <i class="fas fa-door-closed"></i> Away Mode
+                        </div>
+                        <div class="automation-time">When leaving</div>
+                    </div>
+                    <div class="automation-devices">Turns off all devices, enables security cameras</div>
+                    <button class="toggle-switch on" onclick="toggleAutomation(this)"></button>
+                </div>
+
+                <div class="automation-card">
+                    <div class="automation-header">
+                        <div class="automation-name">
+                            <i class="fas fa-home"></i> Arrival Mode
+                        </div>
+                        <div class="automation-time">When arriving</div>
+                    </div>
+                    <div class="automation-devices">Turns on entry lights, adjusts thermostat</div>
+                    <button class="toggle-switch on" onclick="toggleAutomation(this)"></button>
+                </div>
+
+                <button class="btn btn-primary" style="margin-top: 20px;" onclick="goToScreen('create-automation')">
+                    <i class="fas fa-plus-circle"></i> Create Automation
+                </button>
+
+                <div class="footer" style="margin-top: 30px;">
+                    <div class="brand-text">Powered by Suprabase + Mattei</div>
+                    <div>RovyNexHub Dev(Elysekejoo)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Create Automation Screen -->
+        <div class="screen" id="screen-create-automation">
+            <div class="dashboard-content">
+                <div class="header">Create Automation</div>
+                <div class="subheader">Build a new smart routine</div>
+
+                <div class="input-group">
+                    <label class="input-label">Automation Name</label>
+                    <input type="text" class="input-field" placeholder="e.g., Movie Night">
+                </div>
+
+                <div class="section-title">Trigger</div>
+                <div class="settings-item" onclick="selectTrigger('time')">
+                    <span>Time Schedule</span>
+                    <i class="fas fa-chevron-right" style="color: #666;"></i>
+                </div>
+                <div class="settings-item" onclick="selectTrigger('device')">
+                    <span>Device Status</span>
+                    <i class="fas fa-chevron-right" style="color: #666;"></i>
+                </div>
+                <div class="settings-item" onclick="selectTrigger('location')">
+                    <span>Location</span>
+                    <i class="fas fa-chevron-right" style="color: #666;"></i>
+                </div>
+
+                <div class="section-title">Actions</div>
+                <div class="settings-item" onclick="addAction('lights')">
+                    <span>Control Lights</span>
+                    <i class="fas fa-chevron-right" style="color: #666;"></i>
+                </div>
+                <div class="settings-item" onclick="addAction('outlets')">
+                    <span>Control Outlets</span>
+                    <i class="fas fa-chevron-right" style="color: #666;"></i>
+                </div>
+                <div class="settings-item" onclick="addAction('thermostat')">
+                    <span>Adjust Thermostat</span>
+                    <i class="fas fa-chevron-right" style="color: #666;"></i>
+                </div>
+
+                <button class="btn btn-primary" style="margin-top: 20px;" onclick="saveAutomation()">
+                    <i class="fas fa-save"></i> Save Automation
+                </button>
+
+                <div class="footer" style="margin-top: 30px;">
+                    <div class="brand-text">Powered by Suprabase + Mattei</div>
+                    <div>RovyNexHub Dev(Elysekejoo)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Screen -->
+        <div class="screen" id="screen-analytics">
+            <div class="dashboard-content">
+                <div class="header">Analytics</div>
+                <div class="subheader">Energy usage & insights</div>
+
+                <div class="device-card">
+                    <div class="device-info">
+                        <div class="device-name">
+                            <i class="fas fa-bolt"></i> Energy Usage Today
+                        </div>
+                        <div class="device-type">2.4 kWh • 45% less than yesterday</div>
+                    </div>
+                    <div class="device-status">2.4 kWh</div>
+                </div>
+
+                <div class="device-card">
+                    <div class="device-info">
+                        <div class="device-name">
+                            <i class="fas fa-lightbulb"></i> Most Used Device
+                        </div>
+                        <div class="device-type">Living Room Light • 8.2 hrs/day</div>
+                    </div>
+                    <div class="device-status">8.2 hrs</div>
+                </div>
+
+                <div class="device-card">
+                    <div class="device-info">
+                        <div class="device-name">
+                            <i class="fas fa-chart-pie"></i> Monthly Summary
+                        </div>
+                        <div class="device-type">72 kWh • $14.40 estimated</div>
+                    </div>
+                    <div class="device-status">$14.40</div>
+                </div>
+
+                <div class="section-title">Weekly Report</div>
+                <div class="info-box">
+                    <div class="info-row">
+                        <span class="info-label">Monday:</span>
+                        <span class="info-value">3.2 kWh</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Tuesday:</span>
+                        <span class="info-value">2.8 kWh</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Wednesday:</span>
+                        <span class="info-value">2.4 kWh</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Thursday:</span>
+                        <span class="info-value">2.6 kWh</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Friday:</span>
+                        <span class="info-value">3.1 kWh</span>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" style="margin-top: 20px;">
+                    <i class="fas fa-chart-bar"></i> View Detailed Report
+                </button>
+
+                <div class="footer" style="margin-top: 30px;">
+                    <div class="brand-text">Powered by Suprabase + Mattei</div>
+                    <div>RovyNexHub Dev(Elysekejoo)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Screen -->
+        <div class="screen" id="screen-settings">
+            <div class="dashboard-content">
+                <div class="header">Settings</div>
+
+                <div class="section-title">Account</div>
+                <div class="settings-item" onclick="goToScreen('account-settings')">
+                    <div>
+                        <div class="settings-item-label">demo@rovynex.com</div>
+                        <div class="settings-item-value">Admin Account</div>
+                    </div>
+                    <i class="fas fa-chevron-right" style="color: #666;"></i>
+                </div>
+
+                <div class="section-title">Home</div>
+                <div class="settings-item" onclick="goToScreen('home-settings')">
+                    <div>
+                        <div class="settings-item-label">My Smart Home</div>
+                        <div class="settings-item-value">Primary Hub</div>
+                    </div>
+                    <i class="fas fa-chevron-right" style="color: #666;"></i>
+                </div>
+
+                <div class="section-title">Notifications</div>
+                <div class="settings-item">
+                    <div class="control-label">Device Alerts</div>
+                    <button class="toggle-switch on" onclick="toggleNotifications(this)"></button>
+                </div>
+                <div class="settings-item">
+                    <div class="control-label">Automation Notifications</div>
+                    <button class="toggle-switch on" onclick="toggleNotifications(this)"></button>
+                </div>
+
+                <div class="section-title">App</div>
+                <div class="settings-item" onclick="showNotification('Checking for updates...', 'info')">
+                    <span>Check for Updates</span>
+                    <i class="fas fa-chevron-right" style="color: #666;"></i>
+                </div>
+                <div class="settings-item">
+                    <span>Version:</span>
+                    <span class="settings-item-value">1.2.0 (RovyNexHub)</span>
+                </div>
+
+                <button class="btn btn-secondary" style="margin-top: 24px;" onclick="signOut()">
+                    <i class="fas fa-sign-out-alt"></i> Sign Out
+                </button>
+
+                <div class="footer" style="margin-top: 30px;">
+                    <div class="brand-text">Powered by Suprabase + Mattei</div>
+                    <div>RovyNexHub Dev(Elysekejoo)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Home Settings Screen -->
+        <div class="screen" id="screen-home-settings">
+            <div class="dashboard-content">
+                <div class="header">Home Settings</div>
+                <div class="subheader">Configure your smart home hub</div>
+
+                <div class="info-box">
+                    <div class="info-row">
+                        <span class="info-label">Hub Name:</span>
+                        <span class="info-value">RovyNexHub Main</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Hub ID:</span>
+                        <span class="info-value">HUB-RN-001</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Location:</span>
+                        <span class="info-value">Home</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Time Zone:</span>
+                        <span class="info-value">EST (UTC-5)</span>
+                    </div>
+                </div>
+
+                <div class="section-title">Network</div>
+                <div class="settings-item" onclick="showNotification('Scanning for Wi-Fi networks...', 'info')">
+                    <span>Wi-Fi Network</span>
+                    <span class="settings-item-value">HomeWiFi_5G</span>
+                </div>
+
+                <div class="section-title">Security</div>
+                <div class="settings-item">
+                    <span>Two-Factor Auth</span>
+                    <button class="toggle-switch on" onclick="toggleNotifications(this)"></button>
+                </div>
+
+                <button class="btn btn-secondary" style="margin-top: 20px;">
+                    <i class="fas fa-redo"></i> Restart Hub
+                </button>
+
+                <div class="footer" style="margin-top: 30px;">
+                    <div class="brand-text">Powered by Suprabase + Mattei</div>
+                    <div>RovyNexHub Dev(Elysekejoo)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Account Settings Screen -->
+        <div class="screen" id="screen-account-settings">
+            <div class="dashboard-content">
+                <div class="header">Account Settings</div>
+                <div class="subheader">Manage your account details</div>
+
+                <div class="input-group">
+                    <label class="input-label">Full Name</label>
+                    <input type="text" class="input-field" value="Demo User">
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Email</label>
+                    <input type="email" class="input-field" value="demo@rovynex.com">
+                </div>
+
+                <div class="section-title">Security</div>
+                <div class="settings-item" onclick="changePassword()">
+                    <span>Change Password</span>
+                    <i class="fas fa-chevron-right" style="color: #666;"></i>
+                </div>
+
+                <div class="settings-item">
+                    <span>Two-Factor Authentication</span>
+                    <button class="toggle-switch on" onclick="toggle2FA(this)"></button>
+                </div>
+
+                <button class="btn btn-primary" style="margin-top: 20px;">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+
+                <div class="footer" style="margin-top: 30px;">
+                    <div class="brand-text">Powered by Suprabase + Mattei</div>
+                    <div>RovyNexHub Dev(Elysekejoo)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast">
+    <span id="toast-message">Notification</span>
+</div>
+
+<script>
+    // Device Database (Simulated)
+    const devices = [
+        {
+            id: 0,
+            icon: 'fas fa-lightbulb',
+            name: 'Living Room Light',
+            type: 'Matter Smart Light',
+            ip: '192.168.1.100',
+            deviceId: 'MTR-001',
+            firmware: 'v2.1.0',
+            power: true,
+            brightness: 80,
+            hasBrightness: true,
+            room: 'living-room',
+            signal: 'Excellent'
+        },
+        {
+            id: 1,
+            icon: 'fas fa-plug',
+            name: 'Kitchen Outlet',
+            type: 'Smart Outlet • ESP32',
+            ip: '192.168.1.101',
+            deviceId: 'ESP32-001',
+            firmware: 'v1.5.2',
+            power: false,
+            brightness: 0,
+            hasBrightness: false,
+            room: 'kitchen',
+            signal: 'Good'
+        },
+        {
+            id: 2,
+            icon: 'fas fa-moon',
+            name: 'Bedroom Dimmer',
+            type: 'Dimmable Light • Matter',
+            ip: '192.168.1.102',
+            deviceId: 'MTR-002',
+            firmware: 'v2.1.0',
+            power: true,
+            brightness: 75,
+            hasBrightness: true,
+            room: 'bedroom',
+            signal: 'Excellent'
+        },
+        {
+            id: 3,
+            icon: 'fas fa-music',
+            name: 'Smart Speaker',
+            type: 'Speaker • Bluetooth',
+            ip: '192.168.1.103',
+            deviceId: 'SPK-001',
+            firmware: 'v1.2.0',
+            power: true,
+            brightness: 0,
+            hasBrightness: false,
+            room: 'living-room',
+            signal: 'Good'
+        }
+    ];
+
+    // Rooms Database
+    const rooms = [
+        {
+            id: 'living-room',
+            name: 'Living Room',
+            icon: 'fas fa-couch',
+            color: '#007AFF',
+            deviceCount: 2,
+            automationCount: 1
+        },
+        {
+            id: 'kitchen',
+            name: 'Kitchen',
+            icon: 'fas fa-utensils',
+            color: '#34C759',
+            deviceCount: 1,
+            automationCount: 2
+        },
+        {
+            id: 'bedroom',
+            name: 'Bedroom',
+            icon: 'fas fa-bed',
+            color: '#FF9500',
+            deviceCount: 1,
+            automationCount: 1
+        }
+    ];
+
+    let currentScreen = 'login';
+    let selectedDeviceId = null;
+    let selectedRoomId = null;
+    const screenHistory = [];
+
+    function goToScreen(screenName, id = null) {
+        screenHistory.push(currentScreen);
+        currentScreen = screenName;
+
+        // Hide all screens
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+
+        // Show selected screen
+        const screenEl = document.getElementById(`screen-${screenName}`);
+        if (screenEl) {
+            screenEl.classList.add('active');
+        }
+
+        // Update header
+        updateHeader();
+
+        // Load specific data if needed
+        if (screenName === 'device-detail' && id !== null) {
+            loadDeviceDetail(id);
+        } else if (screenName === 'room-detail' && id !== null) {
+            loadRoomDetail(id);
+        }
+    }
+
+    function goToDeviceDetail(deviceId) {
+        selectedDeviceId = deviceId;
+        goToScreen('device-detail', deviceId);
+    }
+
+    function goToRoomDetail(roomId) {
+        selectedRoomId = roomId;
+        goToScreen('room-detail', roomId);
+    }
+
+    function goBack() {
+        if (screenHistory.length > 0) {
+            currentScreen = screenHistory.pop();
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(`screen-${currentScreen}`).classList.add('active');
+            updateHeader();
+        }
+    }
+
+    function updateHeader() {
+        const backBtn = document.getElementById('backBtn');
+        const headerTitle = document.getElementById('headerTitle');
+        const settingsBtn = document.getElementById('settingsBtn');
+
+        const headerTitles = {
+            'login': 'RovynexAgent',
+            'register': 'Create Account',
+            'dashboard': 'Home',
+            'device-detail': 'Device Control',
+            'add-device': 'Add Device',
+            'settings': 'Settings',
+            'rooms': 'Rooms',
+            'room-detail': 'Room',
+            'add-room': 'Add Room',
+            'automations': 'Automations',
+            'create-automation': 'Create Automation',
+            'analytics': 'Analytics',
+            'home-settings': 'Home Settings',
+            'account-settings': 'Account Settings'
+        };
+
+        headerTitle.textContent = headerTitles[currentScreen] || 'RovynexAgent';
+        
+        // Show back button on all screens except login
+        backBtn.style.display = currentScreen === 'login' ? 'none' : 'flex';
+        
+        // Show settings button only on dashboard
+        settingsBtn.style.display = currentScreen === 'dashboard' ? 'flex' : 'none';
+    }
+
+    function loadDeviceDetail(deviceId) {
+        const device = devices[deviceId];
+        
+        if (!device) return;
+        
+        document.getElementById('deviceIcon').innerHTML = `<i class="${device.icon}"></i>`;
+        document.getElementById('deviceName').textContent = device.name;
+        document.getElementById('deviceType').textContent = device.type;
+        document.getElementById('deviceId').textContent = device.deviceId;
+        document.getElementById('deviceIP').textContent = device.ip;
+        document.getElementById('deviceFirmware').textContent = device.firmware;
+        document.getElementById('deviceSignal').textContent = device.signal;
+        
+        // Find room name
+        const room = rooms.find(r => r.id === device.room);
+        document.getElementById('deviceRoom').textContent = room ? room.name : 'Unassigned';
+
+        // Load power state
+        const powerToggle = document.getElementById('powerToggle');
+        if (device.power) {
+            powerToggle.classList.add('on');
+        } else {
+            powerToggle.classList.remove('on');
+        }
+
+        // Show/hide brightness control
+        const brightnessControl = document.getElementById('brightnessControl');
+        if (device.hasBrightness) {
+            brightnessControl.style.display = 'block';
+            document.getElementById('brightnessSlider').value = device.brightness;
+            document.getElementById('brightnessValue').textContent = device.brightness + '%';
+        } else {
+            brightnessControl.style.display = 'none';
+        }
+    }
+
+    function loadRoomDetail(roomId) {
+        const room = rooms.find(r => r.id === roomId);
+        
+        if (!room) return;
+        
+        document.getElementById('roomDetailIcon').innerHTML = `<i class="${room.icon}"></i>`;
+        document.getElementById('roomDetailName').textContent = room.name;
+        document.getElementById('roomDetailInfo').textContent = `${room.deviceCount} devices • ${room.automationCount} automation${room.automationCount !== 1 ? 's' : ''}`;
+    }
+
+    function togglePower() {
+        if (selectedDeviceId !== null) {
+            const device = devices[selectedDeviceId];
+            device.power = !device.power;
+
+            const powerToggle = document.getElementById('powerToggle');
+            powerToggle.classList.toggle('on');
+
+            updateDeviceStatus(selectedDeviceId);
+            showNotification(device.power ? 'Device turned ON' : 'Device turned OFF');
+        }
+    }
+
+    function updateBrightness(value) {
+        if (selectedDeviceId !== null) {
+            const device = devices[selectedDeviceId];
+            device.brightness = parseInt(value);
+            document.getElementById('brightnessValue').textContent = value + '%';
+            updateDeviceStatus(selectedDeviceId);
+            showNotification(`Brightness set to ${value}%`);
+        }
+    }
+
+    function updateDeviceStatus(deviceId) {
+        const device = devices[deviceId];
+        const statusEl = document.getElementById(`device-${deviceId}-status`);
+        
+        if (!device || !statusEl) return;
+        
+        if (device.hasBrightness) {
+            statusEl.textContent = device.power ? device.brightness + '%' : 'OFF';
+        } else {
+            statusEl.textContent = device.power ? 'ON' : 'OFF';
+        }
+        
+        if (device.power) {
+            statusEl.classList.remove('off');
+        } else {
+            statusEl.classList.add('off');
+        }
+    }
+
+    function scanQR() {
+        showNotification('📱 Camera permission required...');
+        setTimeout(() => {
+            showNotification('✅ QR Code scanned successfully');
+            document.getElementById('newDeviceName').value = 'New Smart Light';
+        }, 1500);
+    }
+
+    function commissionDevice() {
+        const name = document.getElementById('newDeviceName').value;
+        const roomId = document.getElementById('newDeviceRoom').value;
+
+        if (!name) {
+            showNotification('⚠️ Please enter device name');
+            return;
+        }
+
+        showNotification('🔄 Commissioning device...');
+        
+        setTimeout(() => {
+            // Add new device to list
+            const newDevice = {
+                id: devices.length,
+                icon: 'fas fa-lightbulb',
+                name: name,
+                type: 'Matter Smart Device',
+                ip: '192.168.1.' + (100 + devices.length),
+                deviceId: 'MTR-' + (devices.length + 1).toString().padStart(3, '0'),
+                firmware: 'v2.1.0',
+                power: false,
+                brightness: 50,
+                hasBrightness: true,
+                room: roomId,
+                signal: 'Good'
+            };
+
+            devices.push(newDevice);
+            
+            // Update room device count
+            const room = rooms.find(r => r.id === roomId);
+            if (room) {
+                room.deviceCount++;
+            }
+            
+            showNotification('✅ Device commissioned successfully!');
+            
+            // Reload dashboard
+            goToScreen('dashboard');
+            screenHistory.pop(); // Remove add-device from history
+        }, 2000);
+    }
+
+    function removeDevice() {
+        if (selectedDeviceId !== null) {
+            const device = devices[selectedDeviceId];
+            const deviceName = device.name;
+            const roomId = device.room;
+            
+            showNotification(`Removing ${deviceName}...`);
+            setTimeout(() => {
+                devices.splice(selectedDeviceId, 1);
+                
+                // Update room device count
+                const room = rooms.find(r => r.id === roomId);
+                if (room && room.deviceCount > 0) {
+                    room.deviceCount--;
+                }
+                
+                showNotification(`❌ ${deviceName} removed`);
+                goToScreen('dashboard');
+                screenHistory.pop();
+            }, 800);
+        }
+    }
+
+    function toggleNotifications(button) {
+        button.classList.toggle('on');
+        const isOn = button.classList.contains('on');
+        showNotification(isOn ? 'Notifications enabled' : 'Notifications disabled');
+    }
+
+    function toggleAutomation(button) {
+        button.classList.toggle('on');
+        const isOn = button.classList.contains('on');
+        showNotification(isOn ? 'Automation enabled' : 'Automation disabled');
+    }
+
+    function toggleAllRoomLights(button) {
+        button.classList.toggle('on');
+        const isOn = button.classList.contains('on');
+        showNotification(isOn ? 'All room lights ON' : 'All room lights OFF');
+    }
+
+    function toggleAllRoomOutlets(button) {
+        button.classList.toggle('on');
+        const isOn = button.classList.contains('on');
+        showNotification(isOn ? 'All room outlets ON' : 'All room outlets OFF');
+    }
+
+    function toggle2FA(button) {
+        button.classList.toggle('on');
+        const isOn = button.classList.contains('on');
+        showNotification(isOn ? '2FA enabled' : '2FA disabled');
+    }
+
+    function signOut() {
+        showNotification('Signing out...');
+        setTimeout(() => {
+            goToScreen('login');
+            screenHistory.length = 0;
+        }, 1000);
+    }
+
+    function selectIcon(element, iconName) {
+        // Remove selected class from all icons
+        document.querySelectorAll('.icon-option').forEach(icon => {
+            icon.classList.remove('selected');
+        });
+        
+        // Add selected class to clicked icon
+        element.classList.add('selected');
+        
+        // Store selected icon
+        window.selectedIcon = iconName;
+    }
+
+    function selectColor(element, color) {
+        // Remove selected class from all colors
+        document.querySelectorAll('.color-option').forEach(colorEl => {
+            colorEl.classList.remove('selected');
+        });
+        
+        // Add selected class to clicked color
+        element.classList.add('selected');
+        
+        // Store selected color
+        window.selectedColor = color;
+    }
+
+    function createRoom() {
+        const roomName = document.getElementById('roomName').value;
+        
+        if (!roomName) {
+            showNotification('⚠️ Please enter room name');
+            return;
+        }
+        
+        if (!window.selectedIcon) {
+            showNotification('⚠️ Please select a room icon');
+            return;
+        }
+        
+        if (!window.selectedColor) {
+            showNotification('⚠️ Please select a room color');
+            return;
+        }
+        
+        const newRoom = {
+            id: roomName.toLowerCase().replace(/\s+/g, '-'),
+            name: roomName,
+            icon: 'fas fa-' + window.selectedIcon,
+            color: window.selectedColor,
+            deviceCount: 0,
+            automationCount: 0
+        };
+        
+        rooms.push(newRoom);
+        showNotification(`✅ ${roomName} created successfully!`);
+        
+        // Reset selections
+        window.selectedIcon = null;
+        window.selectedColor = null;
+        
+        // Go back to rooms screen
+        goToScreen('rooms');
+    }
+
+    function editRoom() {
+        showNotification('Edit room feature coming soon...');
+    }
+
+    function deleteRoom() {
+        if (selectedRoomId) {
+            const room = rooms.find(r => r.id === selectedRoomId);
+            if (room) {
+                showNotification(`Deleting ${room.name}...`);
+                setTimeout(() => {
+                    const index = rooms.findIndex(r => r.id === selectedRoomId);
+                    rooms.splice(index, 1);
+                    showNotification(`❌ ${room.name} deleted`);
+                    goToScreen('rooms');
+                }, 800);
+            }
+        }
+    }
+
+    function selectTrigger(triggerType) {
+        showNotification(`Selected trigger: ${triggerType}`);
+    }
+
+    function addAction(actionType) {
+        showNotification(`Added action: ${actionType}`);
+    }
+
+    function saveAutomation() {
+        showNotification('Automation saved successfully!');
+        goToScreen('automations');
+    }
+
+    function changePassword() {
+        showNotification('Password change feature coming soon...');
+    }
+
+    function showNotification(message) {
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toast-message');
+        
+        toastMessage.textContent = message;
+        
+        // Show toast
+        setTimeout(() => {
+            toast.classList.add('show');
+        }, 10);
+        
+        // Hide after 3 seconds
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 3000);
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+        // Initialize device statuses
+        devices.forEach((device, index) => {
+            updateDeviceStatus(index);
+        });
+        
+        // Set up initial header
+        updateHeader();
+        
+        // Select first icon and color by default
+        setTimeout(() => {
+            const firstIcon = document.querySelector('.icon-option');
+            const firstColor = document.querySelector('.color-option');
+            if (firstIcon) {
+                firstIcon.classList.add('selected');
+                window.selectedIcon = 'couch';
+            }
+            if (firstColor) {
+                firstColor.classList.add('selected');
+                window.selectedColor = '#007AFF';
+            }
+        }, 100);
+    });
+</script>
+</body>
+</html>
